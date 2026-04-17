@@ -1,157 +1,103 @@
 @startuml
 
-'classes
+' =========================
+' ENUMS
+' =========================
 
-class Pessoa {
-    - nome: String
-    - email: String
-    - dataCadastro: LocalDate
+enum Modalidade {
+    ON_ROAD
+    OFF_ROAD
 }
-class PessoaFisica extends Pessoa {
-    - sobrenome: String
-    - cpf: String
-    - dataNascimento: LocalDate
+
+enum TipoCapacete {
+    ESPORTIVO
+    ABERTO
+    FECHADO
+    ARTICULADO
+    MX
+    DUAL
 }
-class PessoaJuridica extends Pessoa {
-    - razaoSocial: String
-    - cnpj: String
-    - nomeFantasia: String
+
+enum Tamanho {
+    PP
+    P
+    M
+    G
+    GG
+    XG
 }
-class Cliente {
-    - id: Long
+
+enum TipoViseira {
+    CRISTAL
+    FUME
+    ESPELHADA
+    IRIDIUM
+    FOTOCROMATICA
 }
-class Administrador {
-    - id: Long
-    - ativo: Boolean
-}
-enum NivelAcesso {
-    ADMIN
-    ESTOQUISTA
-    FINANCEIRO
-}
-class Endereco {
-    - logradouro: String
-    - numero: String
-    - complemento: String
-    - bairro: String
-    - cep: String
-}
-class Municipio {
-    - nome: String
-}
-class Estado {
-    - nome: String
-    - sigla: String
-}
-class Telefone {
-    - codigoArea: String
-    - numero: String
-}
-class Produto {
+
+' =========================
+' CLASSES PRINCIPAIS
+' =========================
+
+class Capacete {
     - id: Long
     - nome: String
     - descricao: String
-    - ativo: Boolean
-}
-class Capacete extends Produto {
-    - modelo: String
-    - homologacaoInmetro: String
     - peso: Double
+    - homologacaoInmetro: String
+
+    - modalidade: Modalidade
+    - tipo: TipoCapacete
 }
-class VariacaoProduto {
-    - id: Long
-    - sku: String
-    - preco: Double
-    - estoque: Integer
-}
-class AtributoVariacao {
-    - tamanho: String
-    - cor: String
-}
-class Categoria {
+
+class ModeloCapacete {
     - id: Long
     - nome: String
-    - descricao: String
 }
+
 class Marca {
     - id: Long
     - nome: String
     - paisOrigem: String
 }
+
+class Fornecedor {
+    - id: Long
+    - nome: String
+    - cnpj: String
+    - email: String
+}
+
+class VariacaoCapacete {
+    - id: Long
+    - sku: String
+    - preco: Double
+    - estoque: Integer
+}
+
+class AtributoVariacao {
+    - tamanho: Tamanho
+    - cor: String
+    - tipoViseira: TipoViseira
+}
+
 class ImagemProduto {
     - id: Long
     - url: String
     - principal: Boolean
 }
-class Pedido {
-    - id: Long
-    - dataPedido: LocalDateTime
-    - valorTotal: Double
-    - observacao: String
-}
-class ItemPedido {
-    - id: Long
-    - quantidade: Integer
-    - precoUnitario: Double
-}
-enum StatusPedido {
-    AGUARDANDO_PAGAMENTO
-    PAGO
-    EM_SEPARACAO
-    ENVIADO
-    ENTREGUE
-    CANCELADO
-}
-abstract class Pagamento {
-    - id: Long
-    - valor: Double
-    - dataHora: LocalDateTime
-}
-class Pix extends Pagamento {
-    - chavePix: String
-    - e2eId: String
-}
-class Cartao extends Pagamento {
-    - bandeira: String
-    - numero: String
-    - titular: String
-    - validadeMMYY: String
-    - tokenTransacao: String
-}
-class Boleto extends Pagamento {
-    - codigoBarras: String
-    - dataValidade: LocalDate
-}
-class Entrega {
-    - id: Long
-    - codigoRastreio: String
-    - prazoEstimado: LocalDate
-    - dataEnvio: LocalDate
-}
-class Transportadora {
-    - id: Long
-    - nome: String
-    - cnpj: String
-}
-'relacionamentos
-Municipio "*" --> "1" Estado
-Endereco "*" --> "1" Municipio
-Cliente "1" --> "1" PessoaFisica
-Cliente "1" *--> "*" Endereco
-Cliente "1" *--> "*" Telefone
-Cliente "1" --> "*" Pedido
-Administrador "1" --> "1" PessoaFisica
-Administrador "*" --> "1" NivelAcesso
-Produto "1" *--> "*" VariacaoProduto
-Produto "*" --> "1" Categoria
-Produto "*" --> "1" Marca
-Produto "1" *--> "*" ImagemProduto
-VariacaoProduto "1" *--> "1" AtributoVariacao
-Pedido "1" *--> "*" ItemPedido
-Pedido "*" --> "1" StatusPedido
-Pedido "1" --> "1" Endereco : enderecoEntrega
-Pedido "1" o--> "1" Pagamento
-Pedido "1" o--> "1" Entrega
-ItemPedido "*" --> "1" VariacaoProduto
-Entrega "*" --> "1" Transportadora
+
+' =========================
+' RELACIONAMENTOS
+' =========================
+
+Capacete "*" --> "1" ModeloCapacete
+Capacete "*" --> "1" Marca
+Capacete "*" --> "1" Fornecedor
+
+Capacete "1" *--> "*" VariacaoCapacete
+VariacaoCapacete "1" *--> "1" AtributoVariacao
+
+Capacete "1" *--> "*" ImagemProduto
+
 @enduml
